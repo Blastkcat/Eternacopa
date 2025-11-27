@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Mundiales</title>
+    <link rel="stylesheet" href="styles.css">
+
+    <style>
+      
+        .modal-overlay {
+            align-items: center !important;
+            padding-top: 0 !important;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 560px;
+            background-color: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.75rem;
+            box-shadow: var(--shadow-xl);
+            transform: translateY(16px) scale(.98);
+            opacity: 0;
+            transition: transform .25s ease, opacity .25s ease;
+        }
+        .modal-overlay.show .modal {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .modal-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .modal-title { 
+            font-size: 1.125rem; 
+            color: var(--text-primary); 
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted); 
+            cursor: pointer;
+            font-size: 1.25rem;
+        }
+        .modal-close:hover { 
+            color: var(--text-primary); 
+        }
+
+        .modal-body { 
+            padding: 1.5rem; 
+            display: grid;
+            gap: 1.25rem; 
+        }
+
+        .form-row-visual {
+            display: grid;
+            grid-template-columns: 80px 1fr; 
+            align-items: center;
+            gap: 1rem;
+        }
+        .form-row-visual-label {
+            display: grid;
+            gap: 0.5rem;
+        }
+        .avatar-preview {
+            width: 80px;
+            height: 80px;
+            border-radius: 9999px;
+            background-color: var(--bg-primary); 
+            border: 1px solid var(--border-color); 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary); 
+            overflow: hidden;
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+        .avatar-preview img { 
+            width: 100%; 
+            height: 100%; 
+            object-fit: cover; 
+        }
+
+        .form-row-stacked {
+            display: grid;
+            gap: 0.5rem;
+        }
+
+        .modal-body label { 
+            color: var(--text-secondary); 
+            font-size: 0.95rem; 
+            font-weight: 500;
+        }
+
+        .modal-body input[type="text"],
+        .modal-body input[type="email"],
+        .modal-body input[type="password"],
+        .modal-body select,
+        .modal-body textarea {
+            background-color: var(--bg-primary); 
+            color: var(--text-primary); 
+            border: 1px solid var(--border-color); 
+            border-radius: 0.5rem; 
+            padding: 0.875rem 1rem;
+            font-size: 1rem;
+            outline: none;
+            width: 100%;
+            transition: all var(--transition-fast);
+        }
+        .modal-body input:focus, 
+        .modal-body select:focus, 
+        .modal-body textarea:focus { 
+            border-color: var(--accent-primary); 
+            box-shadow: 0 0 0 3px rgba(34,197,94,.2);
+        }
+
+        .modal-body input[type="file"] {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            padding-top: 0.4rem; 
+        }
+        .modal-body input[type="file"]::file-selector-button {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 0.375rem;
+            padding: 0.5rem 1rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+            margin-right: 1rem;
+        }
+
+    
+        .modal-actions {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+            margin-top: 0.5rem;
+        }
+        .modal-actions .btn-secondary {
+            background-color: var(--bg-secondary); 
+            color: var(--text-primary); 
+            border: 1px solid var(--border-color); 
+            padding: 0.6rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+        .modal-actions .btn-secondary:hover { 
+            background-color: var(--bg-primary); 
+        }
+        .modal-actions .btn-primary {
+            background-color: var(--accent-primary); 
+            color: var(--text-white); 
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+        .modal-actions .btn-primary:hover { 
+            background-color: var(--accent-primary-hover); 
+        }
+
+        .error-text { 
+            color: var(--accent-danger); 
+            font-size: 0.85rem; 
+        }
+    </style>
+</head>
+<body class="page-fade-enter">
+    
+    <button id="theme-toggle" class="theme-toggle" aria-label="Cambiar tema" title="Cambiar entre modo claro y oscuro">
+        <svg class="sun-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+        </svg>
+        <svg class="moon-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+        </svg>
+    </button>
+    <button id="accessibility-btn" class="accessibility-btn" aria-label="Abrir panel de accesibilidad">
+        <svg fill="currentColor" stroke="currentColor" viewBox="0 0 24 24">
+            <path d="M12,6.5a2,2,0,1,0-2-2A2,2,0,0,0,12,6.5Zm7.5,14h-1v-5a1,1,0,0,0-1-1h-5v-2h5a1,1,0,0,0,0-2h-5v-2a1,1,0,0,0-2,0v7a1,1,0,0,0,1,1h5v5a1,1,0,0,0,1,1h2a1,1,0,0,0,0-2Zm-6.8-1.6a4,4,0,0,1-7.2-2.4,4,4,0,0,1,2.4-3.66A1,1,0,1,0,7.1,11a6,6,0,1,0,7.2,9.1,1,1,0,0,0-1.6-1.2Z"/>
+        </svg>
+    </button>
+    
+    <header class="admin-header">
+        <div class="header-title">
+            <svg class="shield-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+            </svg>
+            <h1>Mi perfil</h1>
+        </div>
+        <p>Mira tus estadísticas y gestiona tu contenido.</p>
+    </header>
+
+    <div class="back-btn-container">
+        <a href="index.html" class="back-btn">
+            <svg class="icon" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            <span>Volver al Inicio</span>
+        </a>
+    </div>
+
+    <section class="stats-section">
+        <div class="stat-card">
+            <div class="stat-header">
+                <div class="stat-avatar">U</div>
+                <div class="stat-details">
+                        <h3>Usuario</h3>
+                        <p>usuario@test.com</p>
+                    </div>
+                <svg class="stat-icon" style="color: #22c55e;" fill="none" stroke="currentColor" viewBox="0 0 0 0">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/>
+                </svg>
+            </div>
+        </div>
+    </section>
+
+    <section class="tabs-section">
+        <div class="tabs-list">
+            <button class="tab" onclick="switchTab('pending', this)">Estadisticas</button>
+            <button class="tab active" onclick="switchTab('approved', this)">Publicaciones</button>
+            <button class="tab" onclick="switchTab('users', this)">Cuenta</button>
+        </div>
+    </section>
+
+    <div class="modal-overlay" id="userModalOverlay" aria-hidden="true">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="userModalTitle">
+            <div class="modal-header">
+                <h3 class="modal-title" id="userModalTitle">Editar usuario</h3>
+                <button class="modal-close" id="userModalClose" aria-label="Cerrar">✕</button>
+            </div>
+            <form id="userModalForm">
+                <div class="modal-body">
+                    <div class="form-row-visual">
+                        <div class="avatar-preview" id="userAvatarPreview">
+                            <span id="avatarInitial">U</span>
+                        </div>
+                        <div class="form-row-visual-label">
+                            <label for="userPhoto">Foto de perfil</label>
+                            <input type="file" id="userPhoto" accept="image/*">
+                        </div>
+                    </div>
+                    <div class="form-row-stacked">
+                        <label for="userName">Nombre</label>
+                        <input type="text" id="userName" placeholder="Nombre completo" required>
+                    </div>
+                    <div class="form-row-stacked">
+                        <label for="userEmail">Correo</label>
+                        <input type="email" id="userEmail" placeholder="correo@ejemplo.com" required>
+                    </div>
+                    <div class="form-row-stacked">
+                        <label for="newPassword">Nueva contraseña</label>
+                        <input type="password" id="newPassword" placeholder="Opcional">
+                    </div>
+                    <div class="form-row-stacked">
+                        <label for="confirmPassword">Confirmar nueva contraseña</label>
+                        <input type="password" id="confirmPassword" placeholder="Debe coincidir">
+                        <div id="passwordError" class="error-text" style="display:none;">Las contraseñas no coinciden.</div>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn-secondary" id="cancelUserEdit">Cancelar</button>
+                        <button type="submit" class="btn-primary">Guardar cambios</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="editPublicationModalOverlay" aria-hidden="true">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="editPubModalTitle">
+            <div class="modal-header">
+                <h3 class="modal-title" id="editPubModalTitle">Editar publicación</h3>
+                <button class="modal-close" id="editPubModalClose" aria-label="Cerrar">✕</button>
+            </div>
+            <form id="editPublicationForm">
+                <div class="modal-body">
+                    <div class="form-row-stacked">
+                        <label for="editTitulo">Título:</label>
+                        <input type="text" id="editTitulo" name="titulo" required>
+                    </div>
+                    
+                    <div class="form-row-stacked">
+                        <label for="editDescripcion">Descripción:</label>
+                        <textarea id="editDescripcion" name="descripcion" rows="3" required></textarea>
+                    </div>
+
+                    <div class="form-row-stacked">
+                        <label for="editImagen">Imagen o Video (opcional):</label>
+                        <input type="file" id="editImagen" name="imagen" accept="image/*,video/*">
+                    </div>
+
+                    <div class="form-row-stacked">
+                        <label for="editAnio">Año del Mundial:</label>
+                        <select id="editAnio" name="anio" required>
+                            <option value="">Selecciona un año...</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row-stacked">
+                        <label for="editCategoria">Categoría:</label>
+                        <select id="editCategoria" name="categoria" required>
+                            <option value="">Selecciona una categoría...</option>
+                        </select>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn-secondary" id="cancelEditPub">Cancelar</button>
+                        <button type="submit" class="btn-primary">Guardar cambios</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <section class="content-section">
+        <div id="pending" class="tab-content">
+            <h2 class="section-title">Estadisticas</h2>
+            <section class="estadisticas-section">
+                <div class="estadisticas-card">
+                <div class="estadisticas-header">
+                    <svg class="estadisticas-icon" style="color: #c52253;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+                    </svg>
+                    <span class="estadisticas-label">Likes</span>
+                </div>
+                <div class="estadisticas-value" id="totalUsers">1</div>
+            </div>
+
+            <div class="estadisticas-card">
+                <div class="estadisticas-header">
+                    <svg class="estadisticas-icon" style="color: #3b82f6;" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                    </svg>
+                    <span class="estadisticas-label">Comentarios</span>
+                </div>
+                <div class="estadisticas-value" id="totalPublications">2</div>
+            </div>
+            </section>
+        </div>
+
+        <div id="approved" class="tab-content active">
+            <h2 class="section-title">Publicaciones</h2>
+            
+            <div class="publication-item">
+                <div class="publication-header">
+                    <h3 class="publication-title">Messi</h3>
+                    <p class="publication-subtitle">a</p>
+                </div>
+                <div class="publication-actions">
+                    <button class="btn btn-delete" onclick="deletePublication('Messi', 'approved')">
+                        <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                        Eliminar Publicación
+                    </button>
+                    <button class="btn btn-edit" onclick="editPublication('Messi', 'approved')">
+                        <svg class="icon-sm" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                        </svg>
+                        Editar Publicación
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="users" class="tab-content">
+            <h2 class="section-title">Cuenta</h2>
+            <div class="user-item">
+                <div class="user-info">
+                    <div class="user-avatar">U</div>
+                    <div class="user-details">
+                        <h3>Usuario</h3>
+                        <p>usuario@test.com</p>
+                        <p>Miembro desde: 26/8/2025</p>
+                    </div>
+                </div>
+                <div class="user-actions">
+                    <button class="icon-btn" onclick="editUser('Usuario')" title="Editar usuario">
+                        <svg class="icon-sm" fill="none" stroke="white" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                        </svg>
+                    </button>
+                    <button class="icon-btn" onclick="deleteUser('Usuario')" title="Eliminar usuario">
+                        <svg class="icon-sm" fill="none" stroke="#ef4444" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="data.js"></script>
+    
+    <script>
+        
+        const initTheme = () => {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        };
+        initTheme();
+
+        const themeToggle = document.getElementById('theme-toggle');
+        if (themeToggle) {
+            themeToggle.addEventListener('click', () => {
+                const currentTheme = document.documentElement.getAttribute('data-theme');
+                const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+                document.documentElement.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+            });
+        }
+
+        
+        function switchTab(tabId, element) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            element.classList.add('active');
+            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active', 'show'));
+            const content = document.getElementById(tabId);
+            content.classList.add('active');
+            setTimeout(() => content.classList.add('show'), 10);
+        }
+
+        
+        function deletePublication(title, type) {
+            if (confirm(`¿Estás seguro de que quieres eliminar la publicación "${title}"?`)) {
+                alert(`Publicación "${title}" eliminada`);
+            }
+        }
+        function deleteUser(username) {
+            if (confirm(`¿Estás seguro de que quieres eliminar al usuario "${username}"?`)) {
+                alert(`Usuario "${username}" eliminado`);
+            }
+        }
+
+        // editar publicación
+        const editPubOverlay = document.getElementById('editPublicationModalOverlay');
+        const editPubForm = document.getElementById('editPublicationForm');
+        const editPubCloseBtn = document.getElementById('editPubModalClose');
+        const editPubCancelBtn = document.getElementById('cancelEditPub');
+        const editTitulo = document.getElementById('editTitulo');
+        const editDescripcion = document.getElementById('editDescripcion');
+        const editAnio = document.getElementById('editAnio');
+        const editCategoria = document.getElementById('editCategoria');
+
+        function editPublication(title, type) {
+           
+            const mockData = {
+                titulo: title,
+                descripcion: title === 'Messi' ? 'a' : 'Descripción de ejemplo',
+                anio: 2022, 
+                categoria: 'jugadas' 
+            };
+
+            editTitulo.value = mockData.titulo;
+            editDescripcion.value = mockData.descripcion;
+            populateEditDropdowns();
+            if(mockData.anio) editAnio.value = mockData.anio;
+            if(mockData.categoria) editCategoria.value = mockData.categoria;
+
+            editPubOverlay.classList.add('show');
+            editPubOverlay.setAttribute('aria-hidden', 'false');
+            document.body.classList.add('no-scroll');
+        }
+
+        function closeEditPubModal() {
+            editPubOverlay.classList.remove('show');
+            editPubOverlay.setAttribute('aria-hidden', 'true');
+            document.body.classList.remove('no-scroll');
+        }
+
+        function populateEditDropdowns() {
+            
+            if (editAnio && editAnio.options.length <= 1 && typeof worldCupsData !== 'undefined') {
+                worldCupsData.forEach(wc => {
+                    const option = document.createElement('option');
+                    option.value = wc.year;
+                    option.textContent = `${wc.year} - ${wc.country}`;
+                    editAnio.appendChild(option);
+                });
+            }
+          
+            if (editCategoria && editCategoria.options.length <= 1) {
+                const categorias = ['Goles', 'Jugadas', 'Entrevistas', 'Partidos', 'Curiosidades', 'Análisis', 'Otro'];
+                categorias.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat.toLowerCase();
+                    option.textContent = cat;
+                    editCategoria.appendChild(option);
+                });
+            }
+        }
+
+        editPubCloseBtn.addEventListener('click', closeEditPubModal);
+        editPubCancelBtn.addEventListener('click', closeEditPubModal);
+        editPubForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert(`Cambios guardados para la publicación: ${editTitulo.value}`);
+            closeEditPubModal();
+        });
+
+        // editar usuario
+        const userOverlay = document.getElementById('userModalOverlay');
+        const userForm = document.getElementById('userModalForm');
+        const userCloseBtn = document.getElementById('userModalClose');
+        const userCancelBtn = document.getElementById('cancelUserEdit');
+        const inputName = document.getElementById('userName');
+        const inputEmail = document.getElementById('userEmail');
+        const avatarInitial = document.getElementById('avatarInitial');
+
+        function openUserModal(user) {
+           inputName.value = user.name || '';
+           inputEmail.value = user.email || '';
+           avatarInitial.textContent = (user.name || 'U').charAt(0).toUpperCase();
+           userOverlay.classList.add('show');
+           document.body.classList.add('no-scroll');
+        }
+
+        function closeUserModal() {
+            userOverlay.classList.remove('show');
+            document.body.classList.remove('no-scroll');
+        }
+
+        function editUser(username) {
+           const user = {
+               name: username || 'Usuario',
+               email: 'usuario@test.com'
+           };
+            openUserModal(user);
+        }
+
+        userCloseBtn.addEventListener('click', closeUserModal);
+        userCancelBtn.addEventListener('click', closeUserModal);
+        userForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Usuario actualizado correctamente.');
+            closeUserModal();
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === editPubOverlay) closeEditPubModal();
+            if (e.target === userOverlay) closeUserModal();
+        });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (editPubOverlay.classList.contains('show')) closeEditPubModal();
+                if (userOverlay.classList.contains('show')) closeUserModal();
+            }
+        });
+
+        (function () {
+            const body = document.body;
+            requestAnimationFrame(() => body.classList.add('page-fade-enter-active'));
+            body.addEventListener('transitionend', (e) => {
+                if (e.target === body && (e.propertyName === 'opacity')) {
+                    body.classList.remove('page-fade-enter', 'page-fade-enter-active');
+                }
+            });
+        })();
+    </script>
+
+    <script src="accessibility.js"></script>
+</body>
+</html>
